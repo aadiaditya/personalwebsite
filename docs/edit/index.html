@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Documents - Sai Aditya</title>
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <div class="docs-container">
+        <a href="/docs" class="back-link">← Back to Documents</a>
+        
+        <h1>Upload Documents</h1>
+        
+        <div id="passwordForm" class="password-form">
+            <h2>Enter Password</h2>
+            <input type="password" id="passwordInput" placeholder="Enter password to access documents" autocomplete="off">
+            <button onclick="checkPassword()">Access Upload</button>
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+
+        <div id="docsList" class="docs-list">
+            <div id="uploadSection" class="upload-section">
+                <h2>Upload Document</h2>
+                <form id="uploadForm" class="upload-form">
+                    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple>
+                    
+                    <div class="description-section">
+                        <label for="descriptionInput">Description/Comment (optional):</label>
+                        <textarea id="descriptionInput" class="description-input" placeholder="Add a description or comment about this document..." rows="3"></textarea>
+                    </div>
+                    
+                    <div class="category-selection">
+                        <label>Select Categories (optional):</label>
+                        <div id="categoryCheckboxes" class="category-checkboxes">
+                            <!-- Categories will be loaded here -->
+                        </div>
+                        <div class="add-category-container">
+                            <input type="text" id="newCategoryInput" placeholder="Add new category..." class="new-category-input">
+                            <button type="button" id="addCategoryBtn" class="add-category-btn">+ Add</button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="uploadBtn" class="upload-btn">Upload Files</button>
+                    <div id="uploadStatus" class="upload-status"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../docs.js"></script>
+    <script src="edit.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aditya's Documents - Sai Aditya</title>
+    <link rel="stylesheet" href="../styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <div class="docs-container">
+        <a href="/" class="back-link">← Back to Home</a>
+        
+        <h1>Aditya's Documents</h1>
+        
+        <div id="passwordForm" class="password-form">
+            <h2>Enter Password</h2>
+            <input type="password" id="passwordInput" placeholder="Enter password to access documents" autocomplete="off">
+            <button onclick="checkPassword()">Access Documents</button>
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+
+        <div id="docsList" class="docs-list">
+            <div class="documents-header">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="🔍 Search documents..." class="search-input">
+                    <button id="clearSearch" class="clear-search-btn" style="display: none;">✕</button>
+                </div>
+            </div>
+            
+            <!-- Category Tabs -->
+            <div id="categoryTabs" class="category-tabs">
+                <!-- Tabs will be loaded here -->
+            </div>
+            
+            <div id="searchResults" class="search-results"></div>
+            <div id="loading" class="loading">Loading documents...</div>
+            <div id="documents"></div>
+        </div>
+    </div>
+
+    <!-- Document Viewer Modal -->
+    <div id="documentModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <div id="modalBody" class="modal-body">
+                <!-- Document will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="confirm-modal">
+        <div class="confirm-modal-content">
+            <div class="confirm-modal-header">
+                <h3>Confirm Delete</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <p id="confirmMessage">Are you sure you want to delete this document?</p>
+            </div>
+            <div class="confirm-modal-footer">
+                <button id="confirmCancel" class="confirm-btn cancel-btn">Cancel</button>
+                <button id="confirmOk" class="confirm-btn delete-btn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../docs.js"></script>
+</body>
+</html>
+
