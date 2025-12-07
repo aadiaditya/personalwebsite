@@ -33,3 +33,4 @@ CREATE INDEX IF NOT EXISTS idx_document_metadata_categories ON document_metadata
 GRANT ALL ON document_metadata TO anon;
 GRANT ALL ON document_metadata TO authenticated;
 
+

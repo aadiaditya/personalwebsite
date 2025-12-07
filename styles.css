@@ -312,6 +312,29 @@ h3 {
     color: #C86A4B;
 }
 
+.delete-category-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 1.5em;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+    border-radius: 3px;
+    transition: all 0.2s ease;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.delete-category-btn:hover {
+    background-color: #fee;
+    color: #C86A4B;
+}
+
 .add-category-container {
     display: flex;
     gap: 10px;
@@ -399,6 +422,67 @@ h3 {
 
 .doc-info {
     flex: 1;
+}
+
+/* Pagination styles */
+.pagination {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #e0ddd5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.pagination-info {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.pagination-btn {
+    padding: 8px 12px;
+    background-color: #ffffff;
+    color: #666;
+    border: 2px solid #e0ddd5;
+    border-radius: 6px;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 40px;
+    text-align: center;
+}
+
+.pagination-btn:hover:not(.disabled):not(.active) {
+    border-color: #C86A4B;
+    color: #C86A4B;
+    background-color: #fef5f2;
+}
+
+.pagination-btn.active {
+    background-color: #C86A4B;
+    color: #ffffff;
+    border-color: #C86A4B;
+    font-weight: 600;
+}
+
+.pagination-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pagination-ellipsis {
+    padding: 0 4px;
+    color: #999;
+    font-size: 0.9em;
 }
 
 .password-form {
@@ -934,6 +1018,12 @@ h3 {
         font-size: 0.9em;
     }
     
+    .delete-category-btn {
+        font-size: 1.3em;
+        width: 20px;
+        height: 20px;
+    }
+    
     .add-category-container {
         flex-direction: column;
     }
@@ -958,6 +1048,25 @@ h3 {
     .category-tag {
         font-size: 0.8em;
         padding: 3px 8px;
+    }
+    
+    .pagination {
+        margin-top: 20px;
+        padding-top: 15px;
+    }
+    
+    .pagination-info {
+        font-size: 0.85em;
+    }
+    
+    .pagination-controls {
+        gap: 6px;
+    }
+    
+    .pagination-btn {
+        padding: 6px 10px;
+        font-size: 0.85em;
+        min-width: 36px;
     }
     
     .confirm-modal-content {
@@ -1060,6 +1169,16 @@ h3 {
     
     .doc-item {
         padding: 12px;
+    }
+    
+    .pagination-btn {
+        padding: 6px 8px;
+        font-size: 0.8em;
+        min-width: 32px;
+    }
+    
+    .pagination-info {
+        font-size: 0.8em;
     }
     
     .modal-content {

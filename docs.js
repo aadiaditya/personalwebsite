@@ -16,6 +16,9 @@ let supabase;
 let allDocuments = []; // Store all documents for searching
 let allCategories = new Set(['Immigration', 'Masters', 'Job Documents', 'W2 Forms', 'Personal']); // Default categories
 let activeCategory = 'All'; // Currently selected category filter
+let currentPage = 1; // Current page number
+let itemsPerPage = 10; // Number of documents per page
+let currentDocuments = []; // Currently displayed documents (after filtering/search)
 
 // Initialize Supabase client
 function initSupabase() {
@@ -249,12 +252,46 @@ function loadCategoryCheckboxes() {
     const container = document.getElementById('categoryCheckboxes');
     if (!container) return;
     
-    container.innerHTML = Array.from(allCategories).sort().map(category => `
+    // Check if we're on the edit page (has upload section)
+    const isEditPage = document.getElementById('uploadSection') !== null;
+    
+    container.innerHTML = Array.from(allCategories).sort().map(category => {
+        // Escape category name for use in onclick
+        const escapedCategory = category.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const deleteButton = isEditPage ? `
+            <button type="button" class="delete-category-btn" onclick="deleteCategory('${escapedCategory}')" title="Delete category">
+                ×
+            </button>
+        ` : '';
+        
+        return `
         <label class="category-checkbox-label">
             <input type="checkbox" value="${category}" class="category-checkbox">
             <span>${category}</span>
+            ${deleteButton}
         </label>
-    `).join('');
+    `;
+    }).join('');
+}
+
+// Delete category
+function deleteCategory(categoryName) {
+    // Show confirmation
+    if (!confirm(`Are you sure you want to delete the category "${categoryName}"?\n\nNote: This will not remove the category from existing documents, but you won't be able to assign it to new documents.`)) {
+        return;
+    }
+    
+    // Remove from allCategories set
+    allCategories.delete(categoryName);
+    
+    // Reload checkboxes
+    loadCategoryCheckboxes();
+    
+    // If on docs page, also reload category tabs
+    const categoryTabs = document.getElementById('categoryTabs');
+    if (categoryTabs) {
+        renderCategoryTabs();
+    }
 }
 
 // Add new category
@@ -340,6 +377,7 @@ async function loadDocuments() {
         return;
     }
     
+    currentPage = 1; // Reset to first page when loading documents
     const loadingDiv = document.getElementById('loading');
     const documentsDiv = document.getElementById('documents');
     
@@ -433,39 +471,93 @@ function renderCategoryTabs() {
     
     const categories = ['All', ...Array.from(allCategories).sort()];
     
-    tabsContainer.innerHTML = categories.map(category => `
-        <button class="category-tab ${category === activeCategory ? 'active' : ''}" 
-                onclick="filterByCategory('${category}')">
+    tabsContainer.innerHTML = categories.map(category => {
+        // Escape special characters for use in data attribute
+        const escapedCategory = category.replace(/"/g, '&quot;');
+        // Normalize comparison for active state (trim and normalize whitespace)
+        const normalizedCategory = category.trim().toLowerCase();
+        const normalizedActive = (activeCategory || '').trim().toLowerCase();
+        const isActive = normalizedCategory === normalizedActive;
+        // Use data attribute instead of inline onclick for better handling of special characters
+        return `
+        <button class="category-tab ${isActive ? 'active' : ''}" 
+                data-category="${escapedCategory}">
             ${category}
         </button>
-    `).join('');
+    `;
+    }).join('');
+    
+    // Add event listeners to all category tabs
+    const categoryTabs = tabsContainer.querySelectorAll('.category-tab');
+    categoryTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Get category from data attribute (getAttribute automatically decodes HTML entities)
+            const category = this.getAttribute('data-category');
+            filterByCategory(category);
+        });
+    });
 }
 
 // Filter documents by category
 function filterByCategory(category) {
-    activeCategory = category;
+    // Normalize the category name (trim and decode HTML entities if any)
+    activeCategory = category.trim();
+    currentPage = 1; // Reset to first page when filtering
     renderCategoryTabs();
     
     if (category === 'All') {
         renderDocuments(allDocuments);
     } else {
-        const filtered = allDocuments.filter(doc => 
-            doc.categories && doc.categories.includes(category)
-        );
+        // Normalize category name for comparison (trim whitespace, handle special characters)
+        const normalizedCategory = category.trim();
+        
+        const filtered = allDocuments.filter(doc => {
+            if (!doc.categories || !Array.isArray(doc.categories)) {
+                return false;
+            }
+            // Check if any category matches (case-insensitive and trimmed)
+            return doc.categories.some(cat => {
+                const normalizedCat = String(cat).trim();
+                return normalizedCat === normalizedCategory || 
+                       normalizedCat.toLowerCase() === normalizedCategory.toLowerCase();
+            });
+        });
+        
+        console.log(`Filtering by category: "${category}"`);
+        console.log(`Found ${filtered.length} documents`);
+        console.log('All categories in documents:', allDocuments.map(d => ({ name: d.name, categories: d.categories })));
+        
         renderDocuments(filtered);
     }
 }
 
-// Render documents function
+// Render documents function with pagination
 function renderDocuments(docs) {
     const documentsDiv = document.getElementById('documents');
+    const paginationDiv = document.getElementById('pagination');
+    
+    // Store current documents for pagination
+    currentDocuments = docs;
+    
+    // Reset to page 1 if current page is out of bounds
+    const totalPages = Math.ceil(docs.length / itemsPerPage);
+    if (currentPage > totalPages && totalPages > 0) {
+        currentPage = 1;
+    }
     
     if (docs.length === 0) {
         documentsDiv.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No documents found.</p>';
+        if (paginationDiv) paginationDiv.innerHTML = '';
         return;
     }
 
-    documentsDiv.innerHTML = docs
+    // Calculate pagination
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedDocs = docs.slice(startIndex, endIndex);
+    
+    // Render documents for current page
+    documentsDiv.innerHTML = paginatedDocs
         .map(doc => {
             const fileExtension = doc.name.split('.').pop().toLowerCase();
             const canView = ['pdf', 'jpg', 'jpeg', 'png'].includes(fileExtension);
@@ -507,6 +599,95 @@ function renderDocuments(docs) {
         `;
         })
         .join('');
+    
+    // Render pagination controls
+    if (paginationDiv) {
+        renderPagination(totalPages, docs.length);
+    }
+}
+
+// Render pagination controls
+function renderPagination(totalPages, totalDocs) {
+    const paginationDiv = document.getElementById('pagination');
+    if (!paginationDiv) return;
+    
+    if (totalPages <= 1) {
+        paginationDiv.innerHTML = '';
+        return;
+    }
+    
+    const startDoc = (currentPage - 1) * itemsPerPage + 1;
+    const endDoc = Math.min(currentPage * itemsPerPage, totalDocs);
+    
+    let paginationHTML = `
+        <div class="pagination-info">
+            Showing ${startDoc}-${endDoc} of ${totalDocs} documents
+        </div>
+        <div class="pagination-controls">
+    `;
+    
+    // Previous button
+    if (currentPage > 1) {
+        paginationHTML += `<button class="pagination-btn" onclick="goToPage(${currentPage - 1})">‹ Previous</button>`;
+    } else {
+        paginationHTML += `<button class="pagination-btn disabled" disabled>‹ Previous</button>`;
+    }
+    
+    // Page numbers
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    
+    // Adjust if we're near the end
+    if (endPage - startPage < maxVisiblePages - 1) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    
+    // First page
+    if (startPage > 1) {
+        paginationHTML += `<button class="pagination-btn" onclick="goToPage(1)">1</button>`;
+        if (startPage > 2) {
+            paginationHTML += `<span class="pagination-ellipsis">...</span>`;
+        }
+    }
+    
+    // Page number buttons
+    for (let i = startPage; i <= endPage; i++) {
+        if (i === currentPage) {
+            paginationHTML += `<button class="pagination-btn active">${i}</button>`;
+        } else {
+            paginationHTML += `<button class="pagination-btn" onclick="goToPage(${i})">${i}</button>`;
+        }
+    }
+    
+    // Last page
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            paginationHTML += `<span class="pagination-ellipsis">...</span>`;
+        }
+        paginationHTML += `<button class="pagination-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+    }
+    
+    // Next button
+    if (currentPage < totalPages) {
+        paginationHTML += `<button class="pagination-btn" onclick="goToPage(${currentPage + 1})">Next ›</button>`;
+    } else {
+        paginationHTML += `<button class="pagination-btn disabled" disabled>Next ›</button>`;
+    }
+    
+    paginationHTML += `</div>`;
+    paginationDiv.innerHTML = paginationHTML;
+}
+
+// Go to specific page
+function goToPage(page) {
+    currentPage = page;
+    renderDocuments(currentDocuments);
+    // Scroll to top of documents
+    const documentsDiv = document.getElementById('documents');
+    if (documentsDiv) {
+        documentsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 }
 
 // Normalize text for flexible matching (remove special chars, convert to lowercase)
@@ -574,6 +755,7 @@ function searchDocuments(query) {
     
     if (!query || query.trim() === '') {
         // Show all documents if search is empty
+        currentPage = 1; // Reset to first page
         renderDocuments(allDocuments);
         if (searchResults) searchResults.textContent = '';
         if (clearBtn) clearBtn.style.display = 'none';
@@ -581,6 +763,7 @@ function searchDocuments(query) {
     }
     
     const searchTerm = query.trim();
+    currentPage = 1; // Reset to first page when searching
     
     // Calculate similarity scores for all documents
     const docsWithScores = allDocuments.map(doc => ({

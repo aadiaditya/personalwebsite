@@ -97,3 +97,4 @@ CREATE TABLE document_metadata (
 - Multiple documents can share categories
 - Search works across all categories or within filtered category
 
+
