@@ -3,6 +3,32 @@
 
 // Initialize edit page
 document.addEventListener('DOMContentLoaded', function() {
+    // Set up password button click handler
+    const passwordButton = document.getElementById('passwordButton');
+    const passwordInput = document.getElementById('passwordInput');
+    
+    if (passwordButton) {
+        passwordButton.addEventListener('click', function() {
+            if (typeof window.checkPassword === 'function') {
+                window.checkPassword();
+            } else {
+                console.error('checkPassword function not available');
+            }
+        });
+    }
+    
+    // Allow Enter key to submit password
+    if (passwordInput) {
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (typeof window.checkPassword === 'function') {
+                    window.checkPassword();
+                }
+            }
+        });
+    }
+    
     // Wait for docs.js to load
     setTimeout(function() {
         // Set up upload form
@@ -19,14 +45,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     return;
                 }
                 
-                await uploadDocument(files);
+                if (typeof window.uploadDocument === 'function') {
+                    await window.uploadDocument(files);
+                }
             });
         }
         
         // Set up add category button
         const addCategoryBtn = document.getElementById('addCategoryBtn');
         if (addCategoryBtn) {
-            addCategoryBtn.addEventListener('click', addNewCategory);
+            addCategoryBtn.addEventListener('click', function() {
+                if (typeof window.addNewCategory === 'function') {
+                    window.addNewCategory();
+                }
+            });
         }
         
         // Allow Enter key to add category
@@ -35,7 +67,9 @@ document.addEventListener('DOMContentLoaded', function() {
             newCategoryInput.addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    addNewCategory();
+                    if (typeof window.addNewCategory === 'function') {
+                        window.addNewCategory();
+                    }
                 }
             });
         }

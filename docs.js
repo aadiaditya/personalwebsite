@@ -12,7 +12,7 @@ const BUCKET_NAME = 'personal-docs';
 const METADATA_TABLE = 'document_metadata';
 
 let isAuthenticated = false;
-let supabase;
+let supabaseClient;
 let allDocuments = []; // Store all documents for searching
 let allCategories = new Set(['Immigration', 'Masters', 'Job Documents', 'W2 Forms', 'Personal']); // Default categories
 let activeCategory = 'All'; // Currently selected category filter
@@ -25,7 +25,7 @@ function initSupabase() {
     try {
         // The UMD build exposes supabase as a global object
         if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
-            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             console.log('Supabase initialized successfully');
             return true;
         }
@@ -46,7 +46,7 @@ window.addEventListener('load', function() {
             attempts++;
             if (initSupabase() || attempts >= maxAttempts) {
                 clearInterval(checkInterval);
-                if (!supabase) {
+                if (!supabaseClient) {
                     console.error('Supabase library not loaded. Please check the script tag.');
                 } else {
                     // After Supabase is initialized, check auth status
@@ -66,13 +66,13 @@ window.addEventListener('load', function() {
 
 // Also try on DOMContentLoaded as fallback
 document.addEventListener('DOMContentLoaded', function() {
-    if (!supabase) {
+    if (!supabaseClient) {
         initSupabase();
     }
     
     // Check if user is already authenticated (wait for Supabase if needed)
     setTimeout(function() {
-        if (supabase && checkAuthStatus()) {
+        if (supabaseClient && checkAuthStatus()) {
             // User is already authenticated, documents will load automatically
             return;
         }
@@ -85,6 +85,14 @@ document.addEventListener('DOMContentLoaded', function() {
             if (e.key === 'Enter') {
                 checkPassword();
             }
+        });
+    }
+    
+    // Set up password button click handler
+    const passwordButton = document.getElementById('passwordButton');
+    if (passwordButton) {
+        passwordButton.addEventListener('click', function() {
+            checkPassword();
         });
     }
     
@@ -210,9 +218,9 @@ function checkPassword() {
     
     const password = passwordInput.value;
     console.log('Password entered:', password ? '***' : '(empty)');
-    console.log('Supabase initialized:', !!supabase);
+    console.log('Supabase initialized:', !!supabaseClient);
     
-    if (!supabase) {
+    if (!supabaseClient) {
         errorMessage.textContent = 'Error: Supabase not initialized. Please wait a moment and try again, or refresh the page.';
         errorMessage.style.display = 'block';
         return;
@@ -323,7 +331,7 @@ function getSelectedCategories() {
 // Load document metadata from database
 async function loadDocumentMetadata() {
     try {
-        const { data, error } = await supabase
+        const { data, error } = await supabaseClient
             .from(METADATA_TABLE)
             .select('*');
         
@@ -352,7 +360,7 @@ async function loadDocumentMetadata() {
 // Save document metadata to database
 async function saveDocumentMetadata(fileName, categories, description = '') {
     try {
-        const { data, error} = await supabase
+        const { data, error} = await supabaseClient
             .from(METADATA_TABLE)
             .insert([{
                 file_name: fileName,
@@ -370,7 +378,7 @@ async function saveDocumentMetadata(fileName, categories, description = '') {
 
 // Load documents from Supabase Storage
 async function loadDocuments() {
-    if (!supabase) {
+    if (!supabaseClient) {
         console.error('Supabase not initialized');
         document.getElementById('loading').style.display = 'none';
         document.getElementById('documents').innerHTML = '<p style="text-align: center; color: #C86A4B; padding: 20px;">Error: Supabase not initialized. Please refresh the page.</p>';
@@ -395,7 +403,7 @@ async function loadDocuments() {
         }
         
         // List all files in the bucket
-        const { data, error } = await supabase.storage
+        const { data, error } = await supabaseClient.storage
             .from(BUCKET_NAME)
             .list('', {
                 limit: 100,
@@ -418,7 +426,7 @@ async function loadDocuments() {
         // Generate download URLs for each file
         const docItems = await Promise.all(
             data.map(async (file) => {
-                const { data: urlData, error: urlError } = await supabase.storage
+                const { data: urlData, error: urlError } = await supabaseClient.storage
                     .from(BUCKET_NAME)
                     .createSignedUrl(file.name, 3600); // URL valid for 1 hour
 
@@ -698,16 +706,16 @@ function normalizeText(text) {
         .trim();
 }
 
-// Calculate similarity score between search term and document name
-function calculateSimilarity(searchTerm, documentName) {
+// Calculate similarity score for a single text field
+function calculateTextSimilarity(searchTerm, text) {
     const normalizedSearch = normalizeText(searchTerm);
-    const normalizedDoc = normalizeText(documentName);
+    const normalizedText = normalizeText(text);
     
     // Exact match after normalization - highest priority
-    if (normalizedDoc.includes(normalizedSearch)) {
+    if (normalizedText.includes(normalizedSearch)) {
         // Calculate position-based score (earlier matches score higher)
-        const position = normalizedDoc.indexOf(normalizedSearch);
-        const positionScore = 100 - (position / normalizedDoc.length) * 10;
+        const position = normalizedText.indexOf(normalizedSearch);
+        const positionScore = 100 - (position / normalizedText.length) * 10;
         return positionScore;
     }
     
@@ -721,8 +729,8 @@ function calculateSimilarity(searchTerm, documentName) {
     let lastMatchIndex = -1;
     let totalGap = 0;
     
-    for (let i = 0; i < normalizedDoc.length && searchIndex < normalizedSearch.length; i++) {
-        if (normalizedDoc[i] === normalizedSearch[searchIndex]) {
+    for (let i = 0; i < normalizedText.length && searchIndex < normalizedSearch.length; i++) {
+        if (normalizedText[i] === normalizedSearch[searchIndex]) {
             if (lastMatchIndex >= 0) {
                 const gap = i - lastMatchIndex - 1;
                 totalGap += gap;
@@ -739,7 +747,7 @@ function calculateSimilarity(searchTerm, documentName) {
         
         // Only return a score if gaps are reasonable (average gap < 3 characters)
         if (avgGap < 3) {
-            const matchRatio = normalizedSearch.length / normalizedDoc.length;
+            const matchRatio = normalizedSearch.length / normalizedText.length;
             const gapPenalty = Math.max(0, 1 - (avgGap / 10));
             return matchRatio * gapPenalty * 60; // Max 60% for sequential matches
         }
@@ -748,7 +756,31 @@ function calculateSimilarity(searchTerm, documentName) {
     return 0;
 }
 
-// Search documents function with flexible matching
+// Calculate similarity score between search term and document (name + description)
+function calculateSimilarity(searchTerm, documentName, documentDescription) {
+    // Calculate scores for name and description separately
+    const nameScore = calculateTextSimilarity(searchTerm, documentName);
+    const descriptionScore = documentDescription 
+        ? calculateTextSimilarity(searchTerm, documentDescription) 
+        : 0;
+    
+    // If found in name, prioritize it (name matches are more important)
+    // If found in description, use that score with a slight reduction
+    if (nameScore > 0 && descriptionScore > 0) {
+        // Found in both - use the higher score with a bonus
+        return Math.max(nameScore, descriptionScore * 0.85) + 5;
+    } else if (nameScore > 0) {
+        // Found only in name
+        return nameScore;
+    } else if (descriptionScore > 0) {
+        // Found only in description - reduce score slightly
+        return descriptionScore * 0.85;
+    }
+    
+    return 0;
+}
+
+// Search documents function with flexible matching (searches both name and description)
 function searchDocuments(query) {
     const searchResults = document.getElementById('searchResults');
     const clearBtn = document.getElementById('clearSearch');
@@ -765,10 +797,10 @@ function searchDocuments(query) {
     const searchTerm = query.trim();
     currentPage = 1; // Reset to first page when searching
     
-    // Calculate similarity scores for all documents
+    // Calculate similarity scores for all documents (including description)
     const docsWithScores = allDocuments.map(doc => ({
         ...doc,
-        score: calculateSimilarity(searchTerm, doc.name)
+        score: calculateSimilarity(searchTerm, doc.name, doc.description || '')
     }));
     
     // Filter documents with score > 0 and sort by score (highest first)
@@ -818,7 +850,7 @@ function formatFileSize(bytes) {
 
 // Upload document(s) to Supabase Storage
 async function uploadDocument(files) {
-    if (!supabase) {
+    if (!supabaseClient) {
         alert('Supabase not initialized. Please refresh the page.');
         return;
     }
@@ -858,7 +890,7 @@ async function uploadDocument(files) {
         
         try {
             // Upload file to Supabase Storage
-            const { data, error } = await supabase.storage
+            const { data, error } = await supabaseClient.storage
                 .from(BUCKET_NAME)
                 .upload(file.name, file, {
                     cacheControl: '3600',
@@ -1061,14 +1093,14 @@ function closeConfirmModal() {
 
 // Delete document from Supabase Storage
 async function deleteDocument(fileName) {
-    if (!supabase) {
+    if (!supabaseClient) {
         alert('Supabase not initialized. Please refresh the page.');
         return;
     }
     
     showConfirmModal(`Are you sure you want to delete "${fileName}"?`, async function() {
         try {
-            const { error } = await supabase.storage
+            const { error } = await supabaseClient.storage
                 .from(BUCKET_NAME)
                 .remove([fileName]);
 
@@ -1078,7 +1110,7 @@ async function deleteDocument(fileName) {
 
             // Also delete metadata from database
             try {
-                await supabase
+                await supabaseClient
                     .from(METADATA_TABLE)
                     .delete()
                     .eq('file_name', fileName);
