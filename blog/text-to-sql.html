@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text-to-SQL at Enterprise Scale: Lessons from Field Operations · Aditya Guntupalli</title>
+    <meta name="description" content="Shipping a natural-language-to-SQL tool over Snowflake for field engineers: schema awareness, guardrails, performance budgets, and hallucinated columns.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">Agent Tools</span>
+            <h1>Text-to-SQL at Enterprise Scale: Lessons from Field Operations</h1>
+            <div class="article-meta">Mar 2, 2026 · 9 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">Natural-language-to-SQL feels magical when it works. The first time a field engineer types "show me the wells where pressure dropped more than 10% last week" and gets a correct query back, you understand why people are excited.</p>
+
+                <p>The second time, after the model hallucinates a column name and a Lambda errors out, you understand why most Text-to-SQL systems don't make it to production. This is what worked.</p>
+
+                <h3>The schema awareness problem</h3>
+                <p>The model needs to know the schema. Not just table names: column types, foreign key relationships, common joins, business meaning of columns. "current_pressure_psi" and "current_pressure_bar" mean different things, and the model has no way to know that without help.</p>
+                <p>We solved this with a dedicated schema description doc, regenerated weekly from Snowflake metadata plus human-authored annotations on the columns that mattered most. The doc went into the system prompt as compressed YAML. About 4K tokens of schema for a 200-table warehouse.</p>
+
+                <h3>Hallucinated columns</h3>
+                <p>The most common failure mode: the model invents a plausible-looking column that doesn't exist. "well_id_v2" instead of "well_id". "pressure_reading" instead of "pressure_psi".</p>
+                <p>The fix is a validation pass before execution. Parse the generated SQL, check every column against the schema doc, and if anything doesn't match, hand the failure back to the model with a specific correction. Two iterations resolves 95% of hallucination errors.</p>
+
+                <h3>Performance budgets</h3>
+                <p>We capped query cost in Snowflake using a query tag and a circuit breaker. If a generated query would scan more than X bytes or take longer than Y seconds, it never ran.</p>
+                <p>The model occasionally produced beautifully correct but catastrophically expensive queries. Cartesian joins on telemetry tables. Full table scans where an index would have worked. Catching those is cheaper than running them.</p>
+
+                <h3>Real user patterns</h3>
+                <p>What surprised me: most queries field engineers actually want are simple. Top N, filter by date, group by well. The hard queries are rare and usually wrong on the first try.</p>
+                <p>We optimized hard for the easy queries (sub-second response, no hallucination tolerance) and gracefully degraded the hard ones (explanation of why it might be wrong, suggestion to refine).</p>
+
+                <h3>What broke</h3>
+                <p>Time zones. Always time zones. The warehouse stores timestamps in UTC, the field crews think in mountain time, and the model defaults to nothing in particular. We hardcoded the timezone in the system prompt and the errors stopped.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="llm-fine-tuning.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">Fine-Tuning Llama 3 on Domain Data: A 50K Example Playbook</span>
+                </a>
+                <a href="langgraph-stateful.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">LangGraph for Stateful Agent Workflows: Patterns That Work</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

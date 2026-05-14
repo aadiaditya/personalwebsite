@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building Production Multi-Agent Systems on AWS Bedrock · Aditya Guntupalli</title>
+    <meta name="description" content="A field report on designing a central orchestrator that routes user queries to specialized sub-agents on AWS Bedrock with AgentCore Runtime.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <!-- POST HEADER -->
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">Agentic AI</span>
+            <h1>Building Production Multi-Agent Systems on AWS Bedrock</h1>
+            <div class="article-meta">May 8, 2026 · 8 min read</div>
+        </div>
+    </header>
+
+    <!-- ARTICLE BODY -->
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">A single LLM call solves a single problem. The interesting work begins when you need an agent that can plan, call tools, recover from errors, and hand off to specialists. That's multi-agent territory, and AWS Bedrock with AgentCore Runtime is where I've spent most of the last year.</p>
+
+                <p>This post is a field report from production deployments. Not architecture diagrams. The patterns that worked, the ones that didn't, and what I'd build differently next time.</p>
+
+                <h3>The orchestrator pattern</h3>
+                <p>The simplest multi-agent design has one orchestrator and several specialists. The orchestrator never answers a user question itself. It reads the query, decides which specialist to invoke, passes the right context, and assembles the response.</p>
+                <p>Why this beats one big agent: specialists can have tight prompts, narrow tool access, and bespoke evals. The orchestrator stays small and fast. When you need a new capability, you add a specialist. The orchestrator gains one more route, not a 200-token addition to its system prompt.</p>
+                <p>At BPX our specialists include a well-data agent, a routing agent for field technicians, and a Text-to-SQL agent over Snowflake. Each one knows nothing about the others. The orchestrator knows them all.</p>
+
+                <h3>Session isolation</h3>
+                <p>AgentCore Runtime gives you per-session isolation out of the box. Every conversation runs in its own sandbox with its own memory and identity context. This sounds boring until you have two concurrent users hitting the same agent with conflicting goals, and you watch one user's data leak into the other's response.</p>
+                <p>The pattern: session ID flows from API Gateway through Lambda into AgentCore as a header. AgentCore handles isolation. You don't.</p>
+
+                <h3>Memory that matters</h3>
+                <p>There are three memory types worth distinguishing: scratchpad memory (within one turn), episodic memory (across turns in a session), and long-term memory (across sessions).</p>
+                <p>AgentCore Memory handles the first two natively. Long-term memory is your job, usually via a vector store keyed by user ID. The mistake I see most: agents that try to remember everything. Be aggressive about forgetting. Memory you don't trust is worse than memory you don't have.</p>
+
+                <h3>Identity and observability</h3>
+                <p>OAuth-based identity through AgentCore Identity lets agents act on behalf of users without storing credentials. This is huge for enterprise. The agent can call Snowflake or an internal API as the user, with the user's permissions, and audit logs reflect reality.</p>
+                <p>For observability we use OpenTelemetry traces piped to CloudWatch. The dashboards I check daily: token usage per agent per session, latency P50/P95/P99, and goal success rate (did the agent finish what it was asked to do?). The third one is the only metric that actually measures whether the system is working.</p>
+
+                <h3>What I'd do differently</h3>
+                <p>Start with the orchestrator and one specialist. Resist the urge to design the full agent graph upfront. You will be wrong about which specialists you need. Get one path working end to end, then add.</p>
+                <p>Invest in evals before you invest in features. The agent that's 90% reliable today is the agent that's 90% reliable in six months, unless you have a way to measure regressions.</p>
+                <p>And keep the orchestrator stupid. Every time someone proposes adding logic to the orchestrator, push it down into a specialist. The orchestrator's job is routing, not reasoning.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- POST NAV -->
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <span class="post-nav-link empty"></span>
+                <a href="mcp-servers.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">Model Context Protocol: The Standard for Agent Tool Integration</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

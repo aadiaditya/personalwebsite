@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS AgentCore in Practice: Memory, Identity, Observability · Aditya Guntupalli</title>
+    <meta name="description" content="A field report on AgentCore Runtime: session isolation, episodic memory, OAuth identity, OpenTelemetry dashboards, and operational gotchas.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">AWS</span>
+            <h1>AWS AgentCore in Practice: Memory, Identity, Observability</h1>
+            <div class="article-meta">Dec 20, 2025 · 11 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">AgentCore Runtime is AWS Bedrock's production hosting layer for agents. It's been my main deployment target for the past year. This is what's worked and what's tripped me up.</p>
+
+                <h3>Session isolation</h3>
+                <p>Every conversation runs in its own session with its own memory. You don't have to engineer this. It just works, which means it's easy to take for granted until you see what happens when it's not there.</p>
+                <p>The thing to know: session ID has to flow from your front end through API Gateway to AgentCore. If you reuse session IDs accidentally, you reuse memory. We caught one bug where a service account was reusing a session ID across all its calls. The agent slowly accumulated context from unrelated requests until responses degraded.</p>
+
+                <h3>Episodic memory</h3>
+                <p>AgentCore Memory stores conversation turns and retrieves relevant ones for context. You configure how much history, how it's retrieved, and what gets summarized versus kept verbatim.</p>
+                <p>The trap: storing too much. Memory you can't trust is worse than no memory. We summarize aggressively after 10 turns and prune session memory after 24 hours of inactivity.</p>
+
+                <h3>OAuth identity</h3>
+                <p>AgentCore Identity lets agents act on behalf of users via OAuth. The user grants the agent permission, the agent calls AWS services as the user, and IAM enforces the user's actual permissions.</p>
+                <p>This sounds boring. It's transformative for enterprise deployment. The agent can't escalate privileges, audit logs are honest, and security teams stop blocking your launches.</p>
+
+                <h3>Observability dashboards</h3>
+                <p>We pipe AgentCore traces through OpenTelemetry to CloudWatch and Grafana. The dashboards we check daily:</p>
+                <ul>
+                    <li>Token usage per agent per session (cost surface)</li>
+                    <li>Latency at P50/P95/P99 (UX surface)</li>
+                    <li>Goal success rate (quality surface)</li>
+                    <li>Tool call failures (integration surface)</li>
+                </ul>
+                <p>Goal success rate is the one that matters most. The other three are leading indicators for the user experience that the success rate reflects directly.</p>
+
+                <h3>Operational gotchas</h3>
+                <p>Cold starts on AgentCore can be slow. Warm pools help but don't eliminate the issue. For low-traffic agents, provisioned concurrency is worth the cost.</p>
+                <p>Bedrock model quotas are regional. We had one launch where us-east-1 capacity exhausted and we hadn't pre-provisioned us-west-2. Plan for failover before you need it.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="mlops-llm.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">MLOps for LLM Applications: Drift, Observability, and Retraining</span>
+                </a>
+                <a href="orchestrator-pattern.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">The Multi-Agent Orchestrator Pattern: Routing Across Specialized Agents</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

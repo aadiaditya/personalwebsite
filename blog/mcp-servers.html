@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Context Protocol: The Standard for Agent Tool Integration · Aditya Guntupalli</title>
+    <meta name="description" content="MCP standardizes how LLMs talk to tools, APIs, and data sources. A walkthrough of designing MCP servers that scale.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">Protocols</span>
+            <h1>Model Context Protocol: The Standard for Agent Tool Integration</h1>
+            <div class="article-meta">Apr 22, 2026 · 6 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">Before the Model Context Protocol existed, every agent had its own way of talking to tools. Custom function-calling schemas, ad-hoc context passing, different auth flows for every API. MCP fixes that. It's a thin protocol that lets LLMs talk to tools, data sources, and services through one standard interface.</p>
+
+                <h3>Why MCP exists</h3>
+                <p>The pain MCP solves is integration sprawl. If you have ten agents and five tools, you have fifty integrations to maintain. Each one is its own surface for bugs, security issues, and context drift. MCP cuts that to ten plus five: each agent speaks MCP, each tool exposes MCP, and they meet in the middle.</p>
+                <p>This sounds like REST with extras. The extras are what matter. MCP servers describe their tools' inputs, outputs, and side effects in a way an LLM can consume directly. The agent gets a tool catalog, not just an OpenAPI spec.</p>
+
+                <h3>The server side</h3>
+                <p>Building an MCP server is mostly mechanical. You expose tools, you describe them, you handle calls. The interesting design choices are about what to expose, not how.</p>
+                <p>A few rules I've landed on:</p>
+                <ul>
+                    <li>One MCP server per concern, not per service. A "well data" MCP server might wrap Snowflake, Neptune, and a REST API. Agents shouldn't know about those backends.</li>
+                    <li>Tool descriptions are prompts. The LLM reads them to decide what to call. Sloppy descriptions produce sloppy tool choices.</li>
+                    <li>Side effects deserve loud warnings in tool descriptions. If a tool writes to production, say so. Agents are credulous.</li>
+                </ul>
+
+                <h3>Composition</h3>
+                <p>MCP composes well. You can put one MCP server in front of three others as a facade. You can chain calls. You can route based on session context. The protocol doesn't care.</p>
+                <p>This is where the value really shows up. New agent capability? Add a new tool to an existing MCP server. Twenty agents pick it up instantly. No agent code changes.</p>
+
+                <h3>Onboarding new tools</h3>
+                <p>The thing nobody talks about: MCP shortens the time from "we have an API" to "agents can use it" from weeks to hours. The bottleneck used to be wiring. Now the bottleneck is writing a good tool description.</p>
+                <p>That's the whole point.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="multi-agent-aws-bedrock.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">Building Production Multi-Agent Systems on AWS Bedrock</span>
+                </a>
+                <a href="rag-production.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">From Demo to Production: RAG Pipelines That Actually Scale</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

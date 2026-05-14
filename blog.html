@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writing · Aditya Guntupalli</title>
+    <meta name="description" content="Notes on building production AI systems by Aditya Guntupalli. Agentic AI, RAG, MCP, fine-tuning, MLOps.">
+    <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+
+    <!-- BLOG HERO -->
+    <header class="blog-hero" id="top">
+        <div class="wrap">
+            <a href="index.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Back to home
+            </a>
+            <span class="eyebrow">Writing</span>
+            <h1>Notes on building production AI.</h1>
+            <p class="blog-intro">A working notebook on agentic AI, RAG, MCP, fine-tuning, and the engineering work that keeps these systems honest in production.</p>
+        </div>
+    </header>
+
+    <!-- BLOG LISTING -->
+    <section class="blog-section">
+        <div class="wrap">
+            <p class="section-eyebrow">All posts</p>
+            <h2>Ten essays on shipping AI.</h2>
+            <div class="blog-grid">
+
+                <a href="blog/multi-agent-aws-bedrock.html" class="blog-card featured">
+                    <span class="blog-card-tag">Agentic AI</span>
+                    <h2>Building Production Multi-Agent Systems on AWS Bedrock</h2>
+                    <p>How to design a central orchestrator that routes user queries to specialized sub-agents, with session isolation, OAuth identity, episodic memory, and CloudWatch observability through AgentCore Runtime.</p>
+                    <div class="blog-card-meta">
+                        <span>May 8, 2026</span>
+                        <span class="dot">·</span>
+                        <span>8 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/mcp-servers.html" class="blog-card featured">
+                    <span class="blog-card-tag">Protocols</span>
+                    <h2>Model Context Protocol: The Standard for Agent Tool Integration</h2>
+                    <p>MCP standardizes how LLMs talk to tools, APIs, and data sources. A walkthrough of designing MCP servers that reduce duplicated context-broker logic and accelerate onboarding of new agent capabilities.</p>
+                    <div class="blog-card-meta">
+                        <span>Apr 22, 2026</span>
+                        <span class="dot">·</span>
+                        <span>6 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/rag-production.html" class="blog-card featured">
+                    <span class="blog-card-tag">RAG</span>
+                    <h2>From Demo to Production: RAG Pipelines That Actually Scale</h2>
+                    <p>Most RAG tutorials stop at the demo. Production needs chunking strategy, retrieval quality measurement, vector store choice, hybrid search, and an eval pipeline that catches regressions before users do.</p>
+                    <div class="blog-card-meta">
+                        <span>Apr 5, 2026</span>
+                        <span class="dot">·</span>
+                        <span>10 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/llm-fine-tuning.html" class="blog-card featured">
+                    <span class="blog-card-tag">Fine-tuning</span>
+                    <h2>Fine-Tuning Llama 3 on Domain Data: A 50K Example Playbook</h2>
+                    <p>Dataset curation that doesn't pollute eval, choosing LoRA vs. full fine-tunes, training infrastructure on EC2 GPU clusters, and the cost math that justified the work against commercial APIs.</p>
+                    <div class="blog-card-meta">
+                        <span>Mar 18, 2026</span>
+                        <span class="dot">·</span>
+                        <span>12 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/text-to-sql.html" class="blog-card">
+                    <span class="blog-card-tag">Agent Tools</span>
+                    <h2>Text-to-SQL at Enterprise Scale: Lessons from Field Operations</h2>
+                    <p>What it took to ship a natural-language-to-SQL tool over Snowflake for field engineers. Schema awareness, query guardrails, performance budgets, and dealing with hallucinated column names.</p>
+                    <div class="blog-card-meta">
+                        <span>Mar 2, 2026</span>
+                        <span class="dot">·</span>
+                        <span>9 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/langgraph-stateful.html" class="blog-card">
+                    <span class="blog-card-tag">LangGraph</span>
+                    <h2>LangGraph for Stateful Agent Workflows: Patterns That Work</h2>
+                    <p>State machines for agents. Conditional routing, error recovery, checkpoints, and how to keep an agent's memory coherent across long-running multi-step workflows.</p>
+                    <div class="blog-card-meta">
+                        <span>Feb 14, 2026</span>
+                        <span class="dot">·</span>
+                        <span>7 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/evaluating-genai.html" class="blog-card">
+                    <span class="blog-card-tag">Evaluation</span>
+                    <h2>Evaluating GenAI Systems: Beyond Vibes-Based Testing</h2>
+                    <p>Ragas, golden datasets, precision and recall on retrieval, F1 on extraction, AUC-ROC on classification, and the custom eval pipelines you need when the off-the-shelf ones aren't enough.</p>
+                    <div class="blog-card-meta">
+                        <span>Jan 28, 2026</span>
+                        <span class="dot">·</span>
+                        <span>8 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/mlops-llm.html" class="blog-card">
+                    <span class="blog-card-tag">MLOps</span>
+                    <h2>MLOps for LLM Applications: Drift, Observability, and Retraining</h2>
+                    <p>Classical MLOps tooling stretched to fit LLM apps. Data drift detection, automated retraining triggers via CloudWatch and Evidently AI, and what changes when "the model" is a prompt template.</p>
+                    <div class="blog-card-meta">
+                        <span>Jan 10, 2026</span>
+                        <span class="dot">·</span>
+                        <span>9 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/agentcore-deep-dive.html" class="blog-card">
+                    <span class="blog-card-tag">AWS</span>
+                    <h2>AWS AgentCore in Practice: Memory, Identity, Observability</h2>
+                    <p>A field report on AgentCore Runtime. Session isolation patterns, episodic memory configuration, OAuth-based identity for cross-system access, and OpenTelemetry dashboards that catch goal-failure modes.</p>
+                    <div class="blog-card-meta">
+                        <span>Dec 20, 2025</span>
+                        <span class="dot">·</span>
+                        <span>11 min read</span>
+                    </div>
+                </a>
+
+                <a href="blog/orchestrator-pattern.html" class="blog-card">
+                    <span class="blog-card-tag">Architecture</span>
+                    <h2>The Multi-Agent Orchestrator Pattern: Routing Across Specialized Agents</h2>
+                    <p>How a central orchestrator agent makes specialization tractable. Routing heuristics, fallback chains, latency budgets, and why one big monolithic agent almost never beats a well-designed crew.</p>
+                    <div class="blog-card-meta">
+                        <span>Dec 5, 2025</span>
+                        <span class="dot">·</span>
+                        <span>7 min read</span>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="index.html" class="primary">Back to portfolio</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://www.linkedin.com/in/adityaportfolio99/" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>

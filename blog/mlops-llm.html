@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLOps for LLM Applications: Drift, Observability, and Retraining · Aditya Guntupalli</title>
+    <meta name="description" content="Classical MLOps tooling stretched to fit LLM apps: drift detection, observability, cost monitoring, and what triggers a retrain.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">MLOps</span>
+            <h1>MLOps for LLM Applications: Drift, Observability, and Retraining</h1>
+            <div class="article-meta">Jan 10, 2026 · 9 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">Classical MLOps assumed a model artifact: a file you trained, versioned, deployed. LLM applications break that assumption. "The model" is a prompt plus a retrieval setup plus tool definitions plus a context window strategy. There's no single artifact to version.</p>
+                <p>This forces some changes.</p>
+
+                <h3>What drift means for LLMs</h3>
+                <p>For classical ML, drift means input distribution changed. For LLM applications, drift means: user queries changed, retrieved context changed, model behavior changed (the vendor updated weights silently), or tool outputs changed.</p>
+                <p>You monitor all four, and they require different signals.</p>
+
+                <h3>Observability stack</h3>
+                <p>We use Evidently AI for data and embedding drift on the retrieval side, CloudWatch for system metrics, and custom traces for per-request observability.</p>
+                <p>The trace is the most useful artifact. Every production request gets a trace showing: input, retrieved context, tool calls, generated output, latency at each step, and cost. When something goes wrong, you start at the trace.</p>
+
+                <h3>Retraining triggers</h3>
+                <p>For classical ML, you retrain on a schedule or on drift. For LLM applications, you rebuild prompts and re-tune retrieval on quality drift. When eval scores drop below a threshold, regenerate the prompt and re-run evals.</p>
+                <p>Most of what classical MLOps calls "retraining" is, for LLM apps, prompt engineering with eval-gated deployment.</p>
+
+                <h3>Cost monitoring</h3>
+                <p>Tokens are expensive. Per-request cost dashboards are not optional. We set per-user, per-feature, and per-agent cost budgets, with alerts when any exceeds projection.</p>
+                <p>The most common cost surprise: a feature that suddenly starts retrieving 20 chunks instead of 5 because someone tweaked a parameter. We caught it in the cost dashboard before the bill arrived.</p>
+
+                <h3>When to retrain a prompt</h3>
+                <p>When evals drop. Not on a schedule. Not because you read a blog post. The eval scores are the only honest signal you have.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="evaluating-genai.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">Evaluating GenAI Systems: Beyond Vibes-Based Testing</span>
+                </a>
+                <a href="agentcore-deep-dive.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">AWS AgentCore in Practice: Memory, Identity, Observability</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

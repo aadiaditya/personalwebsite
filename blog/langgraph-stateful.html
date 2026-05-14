@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangGraph for Stateful Agent Workflows: Patterns That Work · Aditya Guntupalli</title>
+    <meta name="description" content="State machines for agents: conditional routing, checkpoints, recovery, and long-running workflows in LangGraph.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">LangGraph</span>
+            <h1>LangGraph for Stateful Agent Workflows: Patterns That Work</h1>
+            <div class="article-meta">Feb 14, 2026 · 7 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">LangChain's chains are great until you need state. LangGraph is what you reach for when "this happened then this happened" is no longer enough, and you need "this happened, so consider this, and then maybe loop back."</p>
+
+                <h3>When to reach for LangGraph</h3>
+                <p>Three signals: you need conditional routing between steps, you need to recover from failures partway through a workflow, or you need to model human-in-the-loop checkpoints.</p>
+                <p>If your workflow is linear with no branching, stick with chains. Adding LangGraph adds overhead.</p>
+
+                <h3>Conditional routing</h3>
+                <p>The core LangGraph primitive: nodes and edges. Nodes do work. Edges decide what runs next. The router edge is where the value shows up. You can express "if the agent's previous output included an error, retry; otherwise continue" without writing imperative glue code.</p>
+
+                <h3>Checkpoints and recovery</h3>
+                <p>LangGraph supports checkpointing state at every node. If a workflow fails at step 7, you resume at step 7, not step 1. For long workflows (data processing pipelines, multi-step research tasks) this is the difference between usable and not.</p>
+
+                <h3>Long-running workflows</h3>
+                <p>Some agent workflows take minutes. Some take hours. LangGraph's persistence layer handles this. The graph can pause, persist its state, and resume on a different worker. For human-in-the-loop steps (where you genuinely wait for a human to approve something) this is essential.</p>
+
+                <h3>Anti-patterns</h3>
+                <p>The biggest anti-pattern I've seen: building a giant LangGraph for a workflow that's actually linear. If your edges are all unconditional, you're paying graph overhead for chain semantics. Simplify.</p>
+                <p>The second: hiding tool-calling logic inside graph nodes. Use MCP. The graph should orchestrate, not integrate.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="text-to-sql.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">Text-to-SQL at Enterprise Scale: Lessons from Field Operations</span>
+                </a>
+                <a href="evaluating-genai.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">Evaluating GenAI Systems: Beyond Vibes-Based Testing</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

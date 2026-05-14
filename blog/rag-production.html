@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Demo to Production: RAG Pipelines That Actually Scale · Aditya Guntupalli</title>
+    <meta name="description" content="Most RAG tutorials stop at the demo. Production needs chunking strategy, retrieval quality measurement, hybrid search, and eval pipelines.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">RAG</span>
+            <h1>From Demo to Production: RAG Pipelines That Actually Scale</h1>
+            <div class="article-meta">Apr 5, 2026 · 10 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">Most RAG tutorials end where the real problems begin. You load some docs, embed them, retrieve top-k, stuff them into a prompt, and ship. The demo works. The production system, three months later, is generating subtly wrong answers and nobody can tell you why.</p>
+
+                <h3>Chunking is the foundation</h3>
+                <p>Bad chunks produce bad answers. There is no model good enough to compensate for retrieval that grabs the wrong context.</p>
+                <p>What works: chunk by semantic unit (a section, a function, a step), not by character count. Preserve enough structure that a chunk is interpretable in isolation. Include the heading the chunk lives under. Include the document title.</p>
+                <p>A chunk that says "Press the red button twice" is useless. The same chunk with "From: Pipeline Restart Procedure / Step 3" attached is actionable.</p>
+
+                <h3>Retrieval quality vs generation quality</h3>
+                <p>These are different problems. You debug them differently.</p>
+                <p>If the retrieval is wrong, no model will save you. If the retrieval is right but the answer is wrong, you have a prompt problem or a model problem.</p>
+                <p>Always measure them separately. Recall at k for retrieval. Faithfulness for generation. If you only measure end-to-end correctness, you can't fix the right thing.</p>
+
+                <h3>Hybrid search</h3>
+                <p>Pure vector search loses to hybrid (vector plus BM25 plus rerank) for almost every enterprise use case I've shipped. Vector catches semantic similarity. BM25 catches exact terms (product codes, error IDs, names). The reranker resolves ties.</p>
+                <p>The downside is more moving parts. The upside is you stop seeing answers that say "I don't know" when the document literally has the exact phrase the user typed.</p>
+
+                <h3>The eval pipeline you need</h3>
+                <p>Build it before you need it. The eval pipeline runs every time a prompt changes, a model changes, or a chunking strategy changes. It compares output against a golden set you curate by hand.</p>
+                <p>If your eval set is small (50 examples), that's fine. Small evals you actually run are infinitely better than large evals you never get around to running. Grow it as failure modes appear.</p>
+
+                <h3>Hard lessons</h3>
+                <p>Most RAG quality problems are retrieval problems. Most retrieval problems are chunking problems. Most chunking problems are people not wanting to read their own documents.</p>
+                <p>Read the documents. Look at the chunks. Verify the retrieval. Then look at the generation.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="mcp-servers.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">Model Context Protocol: The Standard for Agent Tool Integration</span>
+                </a>
+                <a href="llm-fine-tuning.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">Fine-Tuning Llama 3 on Domain Data: A 50K Example Playbook</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

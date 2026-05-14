@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fine-Tuning Llama 3 on Domain Data: A 50K Example Playbook · Aditya Guntupalli</title>
+    <meta name="description" content="A playbook from a project where fine-tuning beat prompting plus RAG: 50K examples, LoRA, training infrastructure, and cost math.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">Fine-tuning</span>
+            <h1>Fine-Tuning Llama 3 on Domain Data: A 50K Example Playbook</h1>
+            <div class="article-meta">Mar 18, 2026 · 12 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">Fine-tuning is usually the wrong answer. It's slower, more expensive, and harder to maintain than prompting plus RAG. But for some problems it's the only answer, and when it works the gains are enormous.</p>
+
+                <p>This is a playbook from a project where it was the right call: fine-tuning Llama 3 on 50K domain-specific examples for an enterprise NLP workload.</p>
+
+                <h3>When fine-tuning is worth it</h3>
+                <p>Three conditions, all of them: the task has a consistent shape (input format, output format, expected reasoning), you have or can produce high-quality labeled data, and prompt engineering has plateaued.</p>
+                <p>If you haven't squeezed prompts hard, don't fine-tune. If your task drifts (one user wants summary, the next wants extraction, the next wants classification), don't fine-tune. If your dataset is messy, fine-tuning will encode the mess.</p>
+
+                <h3>Dataset curation</h3>
+                <p>50K examples sounds like a lot until you start checking quality. We threw out roughly 30% of our initial dataset for one of three reasons: label noise, leaked test data, or examples that were technically correct but stylistically inconsistent.</p>
+                <p>Stylistic inconsistency is the killer. A fine-tuned model converges on the average of your training data. If half your training answers are terse and half are verbose, the model will produce something nobody asked for.</p>
+
+                <h3>LoRA vs full fine-tune</h3>
+                <p>LoRA wins for most enterprise use cases. You get 80% of the gain at 5% of the cost, and the resulting adapter is small enough to swap quickly.</p>
+                <p>Full fine-tune wins when you need to change the model's behavior significantly: new domain vocabulary, new task structure, new output format. Those are rare.</p>
+
+                <h3>Training infrastructure</h3>
+                <p>P3 and G4 instances on EC2 with NVIDIA CUDA. Distributed training across 4 GPUs. SageMaker for orchestration so we could track experiments and avoid the "which checkpoint was that?" problem.</p>
+                <p>Total training cost for the production model: under $500. The cost math against commercial APIs paid back in three weeks.</p>
+
+                <h3>Evaluation</h3>
+                <p>Standard supervised metrics (accuracy, F1, precision, recall) plus a human eval set of 200 edge cases that I curated personally. The auto metrics tell you the model is working on the easy stuff. The human evals tell you whether it's working on the stuff that matters.</p>
+                <p>We hit 94% accuracy versus 82% for the base model on the same eval set. The hard cases drove the gain.</p>
+
+                <h3>Cost math</h3>
+                <p>The base option used a commercial API at roughly $0.01 per request. Our fine-tuned Llama 3 cost approximately $0.005 per request including infrastructure amortization. At our request volume, that's 50% operational cost reduction in the first year, paying back development effort in three weeks.</p>
+                <p>Fine-tuning isn't free. But when the math works, it works hard.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="rag-production.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">From Demo to Production: RAG Pipelines That Actually Scale</span>
+                </a>
+                <a href="text-to-sql.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">Text-to-SQL at Enterprise Scale: Lessons from Field Operations</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

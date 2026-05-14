@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluating GenAI Systems: Beyond Vibes-Based Testing · Aditya Guntupalli</title>
+    <meta name="description" content="Ragas, golden datasets, retrieval metrics, generation metrics, and the custom evals that catch real production failures.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">Evaluation</span>
+            <h1>Evaluating GenAI Systems: Beyond Vibes-Based Testing</h1>
+            <div class="article-meta">Jan 28, 2026 · 8 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">If you can't measure quality, you can't ship quality. This is the boring truth about GenAI systems. Most teams ship on vibes because writing evals is work and vibes feel fast.</p>
+                <p>Vibes also fail silently.</p>
+
+                <h3>The golden dataset</h3>
+                <p>Build it before you need it. 50 examples of input plus expected output is enough to start. Curate by hand. Include edge cases. Include things the system used to get wrong.</p>
+                <p>The golden set should grow. Every production bug becomes a new example. Every user complaint becomes a new example. Over six months you'll have 500 examples that represent your actual problem space, not your imagined one.</p>
+
+                <h3>Retrieval metrics</h3>
+                <p>For RAG: recall at k. Did the right document appear in the top k retrieved? This is the single most important number for retrieval quality.</p>
+                <p>Precision matters less when k is small. With k=5, even one relevant document in the top 5 is usually enough.</p>
+
+                <h3>Generation metrics</h3>
+                <p>Faithfulness (does the answer match the retrieved context?), relevance (does the answer match the question?), and groundedness (is every claim in the answer supported by context?).</p>
+                <p>Ragas implements these. The library has rough edges but the metrics are sound. We use it as a baseline and supplement with task-specific evals.</p>
+
+                <h3>Custom evals</h3>
+                <p>The metrics that matter most are usually custom. For Text-to-SQL: does the generated query execute? Does it return non-empty results? Does the result match the expected result?</p>
+                <p>For agents: did the agent finish the task? Did it use the right tools? Did it stay within latency and cost budgets?</p>
+                <p>Generic metrics get you 70% of the way. The last 30% is custom code.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="langgraph-stateful.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">LangGraph for Stateful Agent Workflows: Patterns That Work</span>
+                </a>
+                <a href="mlops-llm.html" class="post-nav-link next">
+                    <span class="nav-label">Next post →</span>
+                    <span class="nav-title">MLOps for LLM Applications: Drift, Observability, and Retraining</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

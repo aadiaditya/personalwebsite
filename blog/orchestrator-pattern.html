@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Multi-Agent Orchestrator Pattern: Routing Across Specialized Agents · Aditya Guntupalli</title>
+    <meta name="description" content="How a central orchestrator agent makes specialization tractable: routing heuristics, fallback chains, latency budgets, and when not to use it.">
+    <link rel="stylesheet" href="../landing.css">
+</head>
+<body>
+
+    <header class="post-hero">
+        <div class="wrap-narrow">
+            <a href="../blog.html" class="back-home">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                All posts
+            </a>
+            <span class="blog-card-tag">Architecture</span>
+            <h1>The Multi-Agent Orchestrator Pattern: Routing Across Specialized Agents</h1>
+            <div class="article-meta">Dec 5, 2025 · 7 min read</div>
+        </div>
+    </header>
+
+    <main class="post-body">
+        <div class="wrap-narrow">
+            <div class="article-body">
+                <p class="lead">The orchestrator pattern is the simplest design that works for multi-agent systems, and the one I keep coming back to.</p>
+
+                <h3>Routing heuristics</h3>
+                <p>The orchestrator routes by intent. User asks about well pressure: route to the well agent. User asks for a SQL query: route to the Text-to-SQL agent. User asks something ambiguous: ask a clarifying question.</p>
+                <p>The routing logic lives in the orchestrator's system prompt. Don't overcomplicate it. A bulleted list of specialists with one-line descriptions of when to use each is enough for the model to do good routing.</p>
+
+                <h3>Fallback chains</h3>
+                <p>Specialists fail. Sometimes the Text-to-SQL agent can't generate a valid query. Sometimes the well agent doesn't have data for the well in question. The orchestrator needs a fallback chain: try specialist A, if it fails try specialist B, if that fails respond with the failure transparently.</p>
+                <p>The mistake to avoid: silent fallback. If the agent couldn't actually answer, the user needs to know, with enough detail to refine their question.</p>
+
+                <h3>Latency budgets</h3>
+                <p>Multi-agent systems multiply latency. Every hop is a model call, often with its own tool calls. Without budgets, a 4-step workflow becomes a 30-second wait.</p>
+                <p>Budget per agent. Budget per hop. Stream tokens as they're generated. If you can't hit the latency budget, simplify the agent graph or use a faster model for routing.</p>
+
+                <h3>Specialization vs generalization</h3>
+                <p>Narrower specialists are better. A "well data agent" that does five well-data tasks well beats an "operations agent" that does fifty tasks acceptably.</p>
+                <p>The reason: prompts. A narrow agent has a tight, specific prompt with high quality. A broad agent has a sprawling prompt that drifts over time. The narrow agent's quality stays consistent. The broad agent's quality decays.</p>
+
+                <h3>When not to use it</h3>
+                <p>If your system has one job, don't build an orchestrator. The pattern is overhead that pays for itself only when you have at least three specialists.</p>
+                <p>The orchestrator pattern is for systems that grow. If yours won't grow, you don't need it.</p>
+            </div>
+        </div>
+    </main>
+
+    <nav class="post-nav">
+        <div class="wrap-narrow">
+            <div class="post-nav-grid">
+                <a href="agentcore-deep-dive.html" class="post-nav-link prev">
+                    <span class="nav-label">← Previous post</span>
+                    <span class="nav-title">AWS AgentCore in Practice: Memory, Identity, Observability</span>
+                </a>
+                <span class="post-nav-link empty"></span>
+            </div>
+        </div>
+    </nav>
+
+    <footer>
+        <div class="wrap">
+            <p class="cta">Let's build something useful.</p>
+            <div class="links">
+                <a href="../index.html" class="primary">Back to portfolio</a>
+                <a href="../blog.html">All posts</a>
+                <a href="mailto:aditya.ai6676@gmail.com">aditya.ai6676@gmail.com</a>
+                <a href="https://github.com/aadiaditya" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <p class="copy">© <span id="year"></span> Aditya Guntupalli. Denver, Colorado.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
